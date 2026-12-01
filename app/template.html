@@ -504,7 +504,7 @@ function renderProgress() {
   const sim = simulate(37), th = C.income.takeHome;
   let h = "";
   // forecast
-  const pts = [{ d: TODAY, v: savedOf("em") + sum(C.goals, g => savedOf(g.id)) + goldPure() * goldPrice() }].concat(sim.slice(0, YEARS * 12).map(s => ({ d: s.date, v: s.total })));
+  const pts = sim.slice(0, YEARS * 12 + 1).map((s, i) => ({ d: i ? s.date : TODAY, v: s.total }));
   const marks = [];
   const named = [{ id: "em", name: C.emergency.name || "Emergency fund", t: C.emergency.target }].concat(C.goals.map(g => ({ id: g.id, name: g.name, t: g.target })));
   named.forEach(x => { const d = doneDate(sim, x.id, x.t); if (d && d !== "done") { const i = pts.findIndex(p => p.d >= d); if (i > 0) marks.push({ i, t: x.name + " funded, " + dmon(d), name: x.name, d }); } });

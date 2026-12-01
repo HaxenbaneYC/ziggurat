@@ -12,6 +12,7 @@ Know what you can spend today, down to the dollar, and see what every payday bui
 One Python script, your bank CSV, a private dashboard that runs offline.</p>
 
 <p align="center">
+  <a href="https://haxenbaneyc.github.io/ziggurat/"><b>Try the live demo</b></a> &middot;
   <a href="#quick-start">Quick start</a> &middot;
   <a href="#features">Features</a> &middot;
   <a href="#how-the-payday-order-works">The payday order</a> &middot;
@@ -27,7 +28,7 @@ One Python script, your bank CSV, a private dashboard that runs offline.</p>
   <img alt="iOS widget" src="https://img.shields.io/badge/iOS-Scriptable%20widget-16161a?style=flat-square">
 </p>
 
-<p align="center"><img src="docs/screenshots/payday.png" alt="Ziggurat Payday tab with demo data: safe to spend today, the week so far, a Can I buy this check and the 48-hour list" width="900"></p>
+<p align="center"><a href="https://haxenbaneyc.github.io/ziggurat/"><img src="docs/demo.gif" alt="Ziggurat tour with demo data: the Payday, Progress and Money tabs, then light mode" width="900"></a></p>
 
 <p align="center"><sub>Every number in these screenshots comes from the synthetic demo data.</sub></p>
 
@@ -109,7 +110,9 @@ cd ziggurat
 python3 ziggurat.py --demo --open
 ```
 
-That builds `ziggurat.html` from the synthetic demo data and opens it in your browser. Click around: tick payday steps, ask Can I buy this?, add something to the 48-hour list.
+No install at all? [Open the live demo](https://haxenbaneyc.github.io/ziggurat/) in your browser.
+
+That command builds `ziggurat.html` from the synthetic demo data and opens it in your browser. Click around: tick payday steps, ask Can I buy this?, add something to the 48-hour list.
 
 ## Use it with your own money
 
