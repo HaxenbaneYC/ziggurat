@@ -7,9 +7,12 @@
 
 <h1 align="center">Ziggurat</h1>
 
-<p align="center"><b>Your paycheck, built in tiers.</b><br>
-Know what you can spend today, down to the dollar, and see what every payday builds for the next three years.<br>
-One Python script, your bank CSV, a private dashboard that runs offline.</p>
+<h3 align="center">Take control of every paycheck.</h3>
+
+<p align="center">Know exactly what you can spend today. See the date you hit every goal.<br>
+Build toward rich one payday at a time.</p>
+
+<p align="center"><sub>Free and open source. Your bank data never leaves your computer.</sub></p>
 
 <p align="center">
   <a href="https://haxenbaneyc.github.io/ziggurat/"><b>Try the live demo</b></a> &middot;
