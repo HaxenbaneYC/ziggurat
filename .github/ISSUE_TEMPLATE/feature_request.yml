@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest a rule, a card or an import format
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: What money habit or problem is this for? }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: What would you like Ziggurat to do? }
+  - type: input
+    id: source
+    attributes: { label: "Where does the rule come from? (book, method, your own)" }

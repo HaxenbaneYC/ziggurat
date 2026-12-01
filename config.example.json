@@ -1,0 +1,154 @@
+{
+  "_readme": "Copy this file to my.config.json and edit it. my.config.json is git-ignored. Every number here is made up.",
+
+  "app": {
+    "name": "Ziggurat",
+    "currency": "USD",
+    "locale": "en-US"
+  },
+
+  "income": {
+    "takeHome": 4850,
+    "gross": 6200,
+    "payDay": 25,
+    "payrollPattern": "payroll"
+  },
+
+  "giving": {
+    "enabled": true,
+    "label": "Giving",
+    "pctOfGross": 5
+  },
+
+  "spending": {
+    "monthlyCap": 1500,
+    "weeklyRelease": 350,
+    "holdOver": 250,
+    "holdHours": 48,
+    "noSpendDaysGoal": 2
+  },
+
+  "bills": [
+    { "day": 1, "what": "Rent", "amount": 1380 },
+    { "day": 3, "what": "Mobile plan", "amount": 35 },
+    { "day": 5, "what": "Home internet", "amount": 55 },
+    { "day": 8, "what": "Gym membership", "amount": 42 },
+    { "day": 12, "what": "Music streaming", "amount": 11.99 },
+    { "day": 18, "what": "Electricity and water", "amount": 96 }
+  ],
+
+  "instalments": [
+    { "name": "Laptop", "amount": 118, "count": 8, "first": "2026-07-10" },
+    { "name": "Sofa", "amount": 64, "count": 6, "first": "2026-10-20" }
+  ],
+
+  "debts": [
+    { "name": "Credit card balance", "amount": 640, "when": "Clear by February" },
+    { "name": "Owed to a friend", "amount": 300, "when": "No date set" }
+  ],
+
+  "emergency": {
+    "name": "Emergency fund",
+    "target": 7200,
+    "saved": 2650,
+    "monthly": 450
+  },
+
+  "goals": [
+    { "id": "car", "name": "Car down payment", "target": 5600, "saved": 1240, "by": "2027-12-01" },
+    { "id": "trip", "name": "Trip to Lisbon", "target": 2400, "saved": 380, "by": "2027-08-01" },
+    { "id": "course", "name": "Design course", "target": 900, "saved": 0, "by": "" }
+  ],
+
+  "gold": {
+    "enabled": true,
+    "gramsPerMonth": 1.5,
+    "karat": 22,
+    "pricePerGram24k": 104,
+    "livePrice": false,
+    "usdToCurrency": 1,
+    "log": [
+      { "date": "2026-08-27", "grams": 2, "karat": 22, "paid": 196, "note": "First coin" },
+      { "date": "2026-10-26", "grams": 1.5, "karat": 22, "paid": 151 }
+    ]
+  },
+
+  "bigPurchase": {
+    "enabled": true,
+    "name": "Car",
+    "keywords": ["car", "vehicle", "motorbike"],
+    "price": 24000,
+    "downPct": 20,
+    "months": 48,
+    "ratePct": 6.9,
+    "runningCostsMonthly": 210,
+    "limitPct": 15,
+    "warnPct": 12,
+    "goalId": "car"
+  },
+
+  "categories": {
+    "Salary":        { "group": "income",   "color": "#4cc38a" },
+    "Savings moves": { "group": "transfer", "color": "#5aa9e6" },
+    "People":        { "group": "transfer", "color": "#8b8f9a" },
+    "Rent":          { "group": "bill",     "color": "#ff6b5e" },
+    "Utilities":     { "group": "bill",     "color": "#f08a5d" },
+    "Subscriptions": { "group": "bill",     "color": "#b58cf0" },
+    "Phone":         { "group": "bill",     "color": "#6c8cff" },
+    "Gym":           { "group": "bill",     "color": "#39c5bb" },
+    "Instalments":   { "group": "bill",     "color": "#e0597a" },
+    "Groceries":     { "group": "need",     "color": "#7bd389" },
+    "Fuel":          { "group": "need",     "color": "#f5c518" },
+    "Transit":       { "group": "need",     "color": "#9aa4b2" },
+    "Health":        { "group": "need",     "color": "#74d6c0" },
+    "Restaurants":   { "group": "want",     "color": "#ff9f43" },
+    "Coffee":        { "group": "want",     "color": "#d9a066" },
+    "Delivery":      { "group": "want",     "color": "#ff7a59" },
+    "Taxis":         { "group": "want",     "color": "#8fb8ff" },
+    "Shopping":      { "group": "want",     "color": "#e68fc2" },
+    "Fun":           { "group": "want",     "color": "#c39bd3" },
+    "Cash":          { "group": "want",     "color": "#d0d3da" },
+    "Fees":          { "group": "need",     "color": "#6b7080" },
+    "Other":         { "group": "want",     "color": "#565b68" }
+  },
+
+  "rules": [
+    ["^payroll", "Salary"],
+    ["to savings|from savings", "Savings moves"],
+    ["^(to|from) ", "People"],
+    ["maple court|rent", "Rent"],
+    ["power ?co|water board|internet", "Utilities"],
+    ["brightline mobile", "Phone"],
+    ["ironworks gym", "Gym"],
+    ["pixel stream|tunebox|cloudnote", "Subscriptions"],
+    ["paylater|instalment", "Instalments"],
+    ["greenleaf|fresh basket|market|grocer", "Groceries"],
+    ["northside fuel|petro", "Fuel"],
+    ["metro transit|parking", "Transit"],
+    ["pharmacy|clinic", "Health"],
+    ["bean|coffee|cafe|bakery", "Coffee"],
+    ["quickbite|dashdrop", "Delivery"],
+    ["cityride|taxi", "Taxis"],
+    ["bistro|noodle|grill|kitchen|taco|pizza", "Restaurants"],
+    ["threadline|homegoods|bookshop|online store", "Shopping"],
+    ["cinema|bowling|museum|concert", "Fun"],
+    ["atm", "Cash"],
+    ["fee", "Fees"]
+  ],
+
+  "rename": {
+    "payroll - aster labs": "Salary - Aster Labs"
+  },
+
+  "budgets": {
+    "Groceries": 420, "Fuel": 160, "Transit": 60, "Health": 40,
+    "Restaurants": 220, "Coffee": 70, "Delivery": 90, "Taxis": 60,
+    "Shopping": 200, "Fun": 120, "Cash": 40, "Fees": 10, "Other": 60
+  },
+
+  "phone": {
+    "logPath": "~/Library/Mobile Documents/iCloud~dk~simonbs~Scriptable/Documents/ziggurat_log.csv",
+    "fallbackPath": "data/phone_log.csv",
+    "staleHours": 36
+  }
+}

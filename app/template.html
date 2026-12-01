@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__APP_NAME__</title>
+<meta name="description" content="Your private money command centre. Built from your own bank CSVs. Nothing leaves your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%2316161A'/%3E%3Ccircle cx='128' cy='62' r='20' fill='%23F2B83A'/%3E%3Cpath fill='%23F4F2EC' d='M106 94h44v30h22v30h22v30h22v30H40v-30h22v-30h22v-30h22Z'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0c0c0e;--bg2:#141417;--card:#17171b;--card2:#1e1e23;--tx:#f4f2ec;--mu:#a3a1a8;--dim:#6d6b73;--line:#2a2a30;
+--gold:#f2b83a;--gold2:#e0a526;--ok:#4cc38a;--warn:#f2b83a;--bad:#ff6159;--ink:#16161a;
+--r:18px;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,system-ui,sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f6f4ee;--bg2:#efece4;--card:#ffffff;--card2:#f4f1ea;--tx:#16161a;--mu:#5d5b63;--dim:#8f8c94;--line:#e2ded4;
+--gold:#c98a0c;--gold2:#b37a06;--ok:#1f9d63;--warn:#b37a06;--bad:#d8382f;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--gold)}
+.num{font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:14px 28px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.02em;font-size:17px}
+.brand svg{width:28px;height:28px}
+nav{display:flex;gap:4px;margin:0 auto;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:999px}
+nav button{border:0;background:none;padding:7px 16px;border-radius:999px;color:var(--mu);cursor:pointer;font-weight:550}
+nav button.on{background:var(--tx);color:var(--bg)}
+.hbtns{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:12px;cursor:pointer;font-weight:550}
+.btn:hover{border-color:var(--dim)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#16161a}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:10px}
+.ribbon{background:linear-gradient(90deg,rgba(242,184,58,.16),rgba(242,184,58,.04));border-bottom:1px solid var(--line);padding:9px 28px;font-size:13px;color:var(--mu)}
+.ribbon b{color:var(--gold)}
+main{max-width:1180px;margin:0 auto;padding:28px 28px 80px}
+.panel{display:none}.panel.on{display:block}
+h1{font-size:30px;line-height:1.15;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 2px;letter-spacing:.005em}
+.sub{color:var(--mu);margin:0 0 22px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(12,minmax(0,1fr));margin-bottom:18px;align-items:start}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media(max-width:900px){.mgrid{grid-template-columns:1fr!important}.c8,.c7,.c6,.c5,.c4{grid-column:span 12}header{flex-wrap:wrap;padding:12px 16px}nav{order:3;margin:0;width:100%;justify-content:center}main{padding:20px 16px 60px}.ribbon{padding:9px 16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;min-width:0}
+.why{font-size:12.5px;color:var(--dim);margin:2px 0 14px;font-style:italic}
+.why b{font-style:normal;color:var(--mu);font-weight:550}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;padding:28px 30px;background:radial-gradient(120% 140% at 0% 0%,rgba(242,184,58,.14),transparent 55%),var(--card)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:650}
+.big{font-size:64px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:6px 0}
+.big.bad{color:var(--bad)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mu)}
+.pill b{color:var(--tx)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:11px;color:var(--dim)}
+.week i{display:block;width:100%;border-radius:6px;background:var(--card2);min-height:4px}
+.week i.sp{background:var(--gold)}.week i.over{background:var(--bad)}.week i.free{background:transparent;border:1px dashed var(--line)}
+.week div.today{color:var(--tx);font-weight:650}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.bar.ok i{background:var(--ok)}.bar.bad i{background:var(--bad)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row>span{min-width:0;overflow-wrap:anywhere}
+body{overflow-x:hidden}
+@media(max-width:600px){.big{font-size:52px}.steps li{grid-template-columns:24px 1fr auto;}.steps .left{grid-column:2/4;text-align:left}.hero{padding:22px 18px}.card{padding:18px 16px}.hbtns .btn{padding:5px 9px}}
+.row .l{color:var(--mu)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.dot.ok{background:var(--ok)}.dot.wn{background:var(--warn)}.dot.no{background:var(--bad)}
+.verdict{font-size:18px;font-weight:650;margin:14px 0 6px;line-height:1.35}
+.verdict.bad{color:var(--bad)}.verdict.good{color:var(--ok)}
+form.inline{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text],input[type=number],input[type=date],select{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:28px 1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps .n{width:24px;height:24px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:12px;color:var(--mu);font-weight:650}
+.steps li.done .t{color:var(--dim);text-decoration:line-through}
+.steps li.in .n{background:var(--ok);color:#0c0c0e}
+.steps .t small{display:block;color:var(--dim);font-size:12px;text-decoration:none}
+.steps .a{font-weight:650;text-align:right}
+.steps .left{color:var(--dim);font-size:12.5px;text-align:right;min-width:92px}
+.steps input{width:18px;height:18px;accent-color:var(--gold)}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--mu);margin-left:6px;font-weight:600;letter-spacing:.02em}
+.tag.give{color:#c39bd3}.tag.bill{color:#ff8a7a}.tag.em{color:#7bd389}.tag.gold{color:var(--gold)}.tag.goal{color:#8fb8ff}.tag.spend{color:var(--tx)}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--mu);font-weight:550}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;cursor:default}
+td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.tx select{padding:4px 6px;font-size:12.5px;border-radius:8px}
+.wish{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wish:last-child{border-bottom:0}
+.wish .m{color:var(--dim);font-size:12.5px}
+.wish .acts{display:flex;gap:6px;justify-content:flex-end}
+.meter{margin:12px 0 4px}
+.meter .top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.meter .top b{font-weight:600}
+.meter .bt{display:flex;justify-content:space-between;color:var(--dim);font-size:12.5px}
+.chart svg{width:100%;height:auto;display:block}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:4px 10px;border-radius:8px;cursor:pointer;color:var(--mu);font-size:13px}
+.seg button.on{background:var(--card2);color:var(--tx)}
+.flex{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:13px}
+.legend div{display:flex;justify-content:space-between;gap:8px}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.heat div{border-radius:10px;padding:10px 4px;text-align:center;font-size:12px;color:var(--tx)}
+.heat div b{display:block;font-size:13px}
+.empty{color:var(--dim);font-size:14px;padding:8px 0}
+.book{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.book:last-child{border-bottom:0}
+.book .ic{width:44px;height:56px;border-radius:6px;background:linear-gradient(160deg,var(--card2),var(--bg2));border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);font-weight:700}
+.book small{color:var(--dim)}
+.drawer{position:fixed;inset:0;z-index:50;display:none}
+.drawer.on{display:block}
+.drawer .bg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.drawer .pn{position:absolute;right:0;top:0;bottom:0;width:min(460px,100%);background:var(--bg);border-left:1px solid var(--line);padding:22px;overflow:auto}
+.field{display:grid;grid-template-columns:1fr 130px;gap:10px;align-items:center;padding:6px 0}
+.field label{color:var(--mu);font-size:14px}
+.field input{width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;display:none;z-index:60}
+.toast.on{display:block}
+.banner{background:rgba(255,97,89,.1);border:1px solid rgba(255,97,89,.35);color:var(--tx);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+footer{color:var(--dim);font-size:12.5px;text-align:center;padding:30px 16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="47" r="21" fill="var(--gold)"/><path fill="var(--tx)" d="M100 84h56v36h28v36h28v36h28v36H16v-36h28v-36h28v-36h28Z"/></svg><span id="appname">__APP_NAME__</span></div>
+  <nav id="tabs"><button data-t="payday" class="on">Payday</button><button data-t="progress">Progress</button><button data-t="money">Money</button></nav>
+  <div class="hbtns"><button class="btn sm" id="themeBtn" title="Light or dark">Theme</button><button class="btn sm gold" id="editBtn">Edit plan</button></div>
+</header>
+<div class="ribbon" id="ribbon" hidden></div>
+<main>
+  <section class="panel on" id="p-payday"></section>
+  <section class="panel" id="p-progress"></section>
+  <section class="panel" id="p-money"></section>
+</main>
+<footer id="foot"></footer>
+<div class="drawer" id="drawer"><div class="bg" data-close></div><div class="pn" id="edit"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const D = /*__DATA__*/null;
+
+/* ---------- storage (this browser only) ---------- */
+const NS = "zig:" + (D.demo ? "demo:" : "");
+function lsGet(k, d) { try { const v = localStorage.getItem(NS + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) {} }
+const S = { ticks: lsGet("ticks", {}), wish: lsGet("wish", []), cats: lsGet("cats", {}), plan: lsGet("plan", {}),
+  commit: lsGet("commit", {}), gold: lsGet("gold", []), spends: lsGet("spends", []) };
+function persist() { Object.keys(S).forEach(k => lsSet(k, S[k])); }
+
+/* ---------- config with this browser's plan edits on top ---------- */
+let C;
+function applyPlan() {
+  C = JSON.parse(JSON.stringify(D.config));
+  const p = S.plan;
+  if (p.takeHome != null) C.income.takeHome = p.takeHome;
+  if (p.gross != null) C.income.gross = p.gross;
+  if (p.cap != null) C.spending.monthlyCap = p.cap;
+  if (p.weekly != null) C.spending.weeklyRelease = p.weekly;
+  if (p.givingPct != null) C.giving.pctOfGross = p.givingPct;
+  if (p.emMonthly != null) C.emergency.monthly = p.emMonthly;
+  if (p.emTarget != null) C.emergency.target = p.emTarget;
+  if (p.emSaved != null) C.emergency.saved = p.emSaved;
+  (C.goals || []).forEach(g => { const o = (p.goals || {})[g.id] || {}; if (o.saved != null) g.saved = o.saved; if (o.target != null) g.target = o.target; });
+  if (p.goldPrice != null && C.gold) C.gold.pricePerGram24k = p.goldPrice;
+}
+applyPlan();
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const DAY = 864e5;
+const p2 = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+const pd = s => { const a = s.slice(0, 10).split("-").map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x.amount), 0);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const dshort = d => d.getDate() + " " + MON[d.getMonth()];
+const dmon = d => MON[d.getMonth()] + " " + d.getFullYear();
+let FMT, FMT2;
+function money(n) { return FMT.format(Math.round(n)); }
+function money2(n) { return FMT2.format(n); }
+function mkFmt() {
+  const o = { style: "currency", currency: C.app.currency || "USD" };
+  try { FMT = new Intl.NumberFormat(C.app.locale || "en-US", Object.assign({ maximumFractionDigits: 0 }, o)); FMT2 = new Intl.NumberFormat(C.app.locale || "en-US", o); }
+  catch (e) { FMT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }); FMT2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2 }); }
+}
+mkFmt();
+const qs = new URLSearchParams(location.search);
+const CLOCK = qs.get("today") || (D.demo ? D.demoClock : "");
+const TODAY = CLOCK ? pd(CLOCK) : (d => new Date(d.getFullYear(), d.getMonth(), d.getDate()))(new Date());
+const NOW = CLOCK ? new Date(TODAY.getTime() + 15 * 36e5) : new Date();
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2200); }
+function grp(cat) { return (C.categories[cat] || {}).group || "want"; }
+function color(cat) { return (C.categories[cat] || {}).color || "#777"; }
+function catOf(t) { return S.cats[t.key] || t.cat; }
+const isSpendCat = c => { const g = grp(c); return g === "need" || g === "want"; };
+
+/* ---------- the books ---------- */
+const BOOKS = {
+  babylon: { t: "The Richest Man in Babylon", a: "George S. Clason" },
+  iwt: { t: "I Will Teach You to Be Rich", a: "Ramit Sethi" },
+  rdpd: { t: "Rich Dad Poor Dad", a: "Robert T. Kiyosaki" },
+  psych: { t: "The Psychology of Money", a: "Morgan Housel" },
+  mind: { t: "Mind over Money", a: "Brad Klontz and Ted Klontz" },
+};
+const WHY = {
+  payday: ["babylon", "Pay yourself first. A slice of every paycheck is yours to keep before anyone else is paid."],
+  weekly: ["iwt", "Spend without guilt on what you love, because the important things were paid on payday."],
+  buy: ["mind", "Most overspending is a feeling, not a maths problem. Name the urge, then let time decide."],
+  emergency: ["psych", "Room for error beats a perfect plan. The emergency fund is the margin of safety."],
+  big: ["rdpd", "A financed purchase takes money out of your pocket every month. Treat it as a liability."],
+  forecast: ["psych", "Saving compounds quietly. The years do the heavy lifting if you stay in the game."],
+  leaks: ["iwt", "Cut costs ruthlessly on what you don't care about, so you can spend on what you do."],
+  gold: ["babylon", "Guard your treasure from loss. Put part of it where it holds its value."],
+};
+function why(k) { const w = WHY[k]; if (!w) return ""; const b = BOOKS[w[0]]; return '<p class="why">' + esc(w[1]) + ' <b>' + esc(b.t) + "</b></p>"; }
+
+/* ---------- dates and cycles ---------- */
+function payOn(y, m) { const last = new Date(y, m + 1, 0).getDate(); return new Date(y, m, Math.min(C.income.payDay, last)); }
+function cycleOf(d) {
+  let s = payOn(d.getFullYear(), d.getMonth());
+  if (d < s) s = payOn(d.getFullYear(), d.getMonth() - 1);
+  return { start: s, end: payOn(s.getFullYear(), s.getMonth() + 1) };
+}
+function weekMon(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function addMonths(d, n) { return new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); }
+
+/* ---------- spending rows (statement + phone + typed) ---------- */
+function spendRows() {
+  const out = [];
+  D.tx.forEach(t => { const c = catOf(t); if (t.amount < 0 && isSpendCat(c)) out.push({ date: t.date, amount: -t.amount, cat: c, name: t.name, src: "bank" }); });
+  D.phone.forEach(p => { if (isSpendCat(p.cat)) out.push({ date: p.at.slice(0, 10), at: p.at, amount: p.amount, cat: p.cat, name: p.merchant || p.note || "Cash", src: p.source || "phone" }); });
+  S.spends.forEach(s => out.push({ date: s.date, amount: s.amt, cat: "Other", name: s.note || "Added by hand", src: "hand" }));
+  return out;
+}
+function lastLogged() {
+  let m = D.dataThrough + " 23:59";
+  D.phone.forEach(p => { if (p.at > m) m = p.at; });
+  S.spends.forEach(s => { if (s.at > m) m = s.at; });
+  return m;
+}
+function needsPerDay() {
+  const rows = D.tx.filter(t => t.amount < 0 && grp(catOf(t)) === "need");
+  if (!D.tx.length) return 0;
+  const days = Math.max(1, (pd(D.dataThrough) - pd(D.tx[0].date)) / DAY + 1);
+  return -sum(rows) / days;
+}
+
+function metrics() {
+  const t = TODAY, c = cycleOf(t), rows = spendRows(), by = {};
+  rows.forEach(r => { by[r.date] = (by[r.date] || 0) + r.amount; });
+  const tk = iso(t), s0 = iso(c.start), s1 = iso(c.end);
+  const cyc = rows.filter(r => r.date >= s0 && r.date < s1 && r.date <= tk);
+  const cap = C.spending.monthlyCap, W = C.spending.weeklyRelease;
+  const spent = sum(cyc), left = cap - spent;
+  const days = Math.max(1, Math.round((c.end - t) / DAY));
+  const mon = weekMon(t), wFrom = iso(c.start > mon ? c.start : mon);
+  const wTotal = sum(rows.filter(r => r.date >= wFrom && r.date <= tk));
+  const wLeft = W - wTotal, wDays = 7 - ((t.getDay() + 6) % 7);
+  const todaySpent = by[tk] || 0, wk = Math.min(wLeft, Math.max(0, left));
+  const wk0 = Math.min(wLeft + todaySpent, Math.max(0, left + todaySpent));
+  const share = Math.max(0, Math.min((left + todaySpent) / days, wk0 / wDays));
+  const safe = Math.max(0, share - todaySpent);
+  let free = 0, past = 0;
+  for (let d = new Date(mon); d < t; d = addD(d, 1)) { past++; if (!(by[iso(d)] > 0)) free++; }
+  const week = DOW.map((n, i) => { const d = addD(mon, i), k = iso(d); return { n, d, v: by[k] || 0, today: k === tk, future: d > t }; });
+  const staleH = (NOW - new Date(lastLogged().replace(" ", "T"))) / 36e5;
+  return { c, rows, by, cyc, cap, W, spent, left, days, mon, wTotal, wLeft, wDays, todaySpent, wk, share, safe, free, past, week, staleH };
+}
+
+/* ---------- savings, ticks and the payday waterfall ---------- */
+const tkey = (pdD, k) => iso(pdD) + "|" + k;
+function tickedFor(id, exceptPd) {
+  let s = 0;
+  Object.keys(S.ticks).forEach(k => { const v = S.ticks[k]; if (v.goal === id && (!exceptPd || k.slice(0, 10) !== exceptPd)) s += v.amt; });
+  return s;
+}
+function savedOf(id, exceptPd) { const base = id === "em" ? C.emergency.saved : ((C.goals.find(g => g.id === id) || {}).saved || 0); return base + tickedFor(id, exceptPd); }
+function goldLog() { return ((C.gold && C.gold.log) || []).concat(S.gold); }
+function goldPure(exceptPd) { return sum(goldLog().filter(e => !exceptPd || e.pd !== exceptPd), e => e.grams * (e.karat || 24) / 24); }
+let LIVE_GOLD = null;
+function goldPrice() { return LIVE_GOLD || (C.gold ? C.gold.pricePerGram24k : 0); }
+function goldMonthly() { return C.gold && C.gold.enabled ? Math.round(C.gold.gramsPerMonth * goldPrice() * C.gold.karat / 24) : 0; }
+
+function paydayPlan(pdD, st) {
+  const th = C.income.takeHome, cap = C.spending.monthlyCap, next = payOn(pdD.getFullYear(), pdD.getMonth() + 1);
+  const items = [];
+  if (C.giving && C.giving.enabled && C.giving.pctOfGross > 0) items.push({ key: "giving", label: C.giving.label || "Giving", amt: Math.round(C.income.gross * C.giving.pctOfGross / 100), kind: "give", note: C.giving.pctOfGross + "% of gross, first" });
+  (C.bills || []).forEach(b => items.push({ key: "bill:" + b.what, label: b.what, amt: b.amount, kind: "bill", note: "due on the " + b.day + ordinal(b.day) }));
+  (C.instalments || []).forEach(i => {
+    const f = pd(i.first);
+    for (let k = 0; k < i.count; k++) { const due = addMonths(f, k); if (due >= pdD && due < next) items.push({ key: "inst:" + i.name, label: i.name, amt: i.amount, kind: "bill", note: "instalment " + (k + 1) + " of " + i.count }); }
+  });
+  const fixed = sum(items, x => x.amt);
+  let room = Math.max(0, th - fixed - cap);
+  const emRem = Math.max(0, C.emergency.target - st.em);
+  const em = Math.min(C.emergency.monthly, emRem, room);
+  if (em > 0) items.push({ key: "em", label: C.emergency.name || "Emergency fund", amt: em, kind: "em", goal: "em", note: emRem - em <= 0 ? "this fills it" : money(emRem - em) + " to go after this" });
+  room -= em;
+  const gm = Math.min(goldMonthly(), room);
+  if (gm > 0) items.push({ key: "gold", label: "Gold", amt: gm, kind: "gold", note: C.gold.gramsPerMonth + " g of " + C.gold.karat + "k" });
+  room -= gm;
+  (C.goals || []).forEach(g => {
+    const rem = Math.max(0, g.target - (st.goals[g.id] || 0)), a = Math.min(rem, room);
+    if (a > 0) { items.push({ key: "goal:" + g.id, label: g.name, amt: a, kind: "goal", goal: g.id, note: rem - a <= 0 ? "this completes it" : money(rem - a) + " to go after this" }); room -= a; }
+  });
+  items.push({ key: "spend", label: "Spending money", amt: Math.min(cap, Math.max(0, th - fixed)), kind: "spend", note: money(C.spending.weeklyRelease) + " released each Monday" });
+  if (room > 0) items.push({ key: "buffer", label: "Unassigned", amt: room, kind: "buffer", note: "every goal is funded: give it a job" });
+  const short = th - fixed - cap < 0 ? fixed + cap - th : 0;
+  let run = th;
+  items.forEach(x => { run -= x.amt; x.left = run; });
+  return { date: pdD, next, items, short, th };
+}
+function daysTxt(x) { return x < 1 ? "under a day" : Math.round(x) + " day" + (Math.round(x) === 1 ? "" : "s"); }
+function ordinal(n) { return n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"; }
+
+function simulate(n) {
+  const cur = cycleOf(TODAY).start, ex = iso(cur);
+  const st = { em: savedOf("em", ex), goals: {}, gold: goldPure(ex), spare: 0 };
+  C.goals.forEach(g => { st.goals[g.id] = savedOf(g.id, ex); });
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const day = payOn(cur.getFullYear(), cur.getMonth() + i), plan = paydayPlan(day, st);
+    plan.items.forEach(it => {
+      if (it.kind === "em") st.em += it.amt;
+      if (it.kind === "goal") st.goals[it.goal] += it.amt;
+      if (it.kind === "gold") st.gold += C.gold.gramsPerMonth * C.gold.karat / 24;
+      if (it.kind === "buffer") st.spare += it.amt;
+    });
+    out.push({ date: day, plan, em: st.em, goals: Object.assign({}, st.goals), gold: st.gold, total: st.em + st.spare + Object.values(st.goals).reduce((a, b) => a + b, 0) + st.gold * goldPrice() });
+  }
+  return out;
+}
+function doneDate(sim, id, target) {
+  const now = id === "em" ? savedOf("em") : savedOf(id);
+  if (now >= target) return "done";
+  const hit = sim.find(s => (id === "em" ? s.em : s.goals[id]) >= target - 0.5);
+  return hit ? hit.date : null;
+}
+function nextGoal(sim) {
+  const plan = sim[0].plan, first = plan.items.find(x => x.kind === "em" || x.kind === "goal");
+  if (!first) return null;
+  const name = first.label, per = first.amt;
+  return { id: first.goal, name, perDay: per / 30.4 };
+}
+
+/* ---------- Can I buy this? ---------- */
+function buyCheck(a, what, N, sim) {
+  const rows = [], need = needsPerDay(), hold = C.spending.holdOver, holdH = C.spending.holdHours || 48;
+  const rest = Math.max(1, N.wDays - 1), afterWk = N.wk - a, perAfter = afterWk / rest;
+  const emT = C.emergency.target, emS = savedOf("em"), emD = doneDate(sim, "em", emT);
+  rows.push([emS >= emT ? "ok" : "wn", "Emergency fund", emS >= emT ? "full" : money(emS) + " of " + money(emT) + (emD && emD !== "done" ? ", full by " + dmon(emD) : "")]);
+  rows.push([a <= N.safe ? "ok" : "no", "Today", a <= N.safe ? "fits today's " + money(N.safe) : money(a - N.safe) + " more than today's " + money(N.safe)]);
+  rows.push([perAfter >= need ? (a <= N.safe ? "ok" : "wn") : "no", "Rest of this week", afterWk < 0 ? (N.W + afterWk < 0 ? "wipes out this week and next week" : "nothing left, next week starts at " + money(N.W + afterWk)) : money(perAfter) + " a day for " + rest + " day" + (rest === 1 ? "" : "s") + " (needs cost about " + money(need) + ")"]);
+  rows.push([N.left - a >= 0 ? "ok" : "no", "Monthly cap", N.left - a >= 0 ? money(N.left - a) + " of " + money(N.cap) + " left after it" : "breaks the " + money(N.cap) + " cap by " + money(a - N.left)]);
+  if (a > hold) rows.push(["no", holdH + "-hour rule", "anything over " + money(hold) + " waits " + holdH + " hours"]);
+  const bp = C.bigPurchase;
+  const isBig = bp && bp.enabled && (bp.keywords || []).some(k => new RegExp("\\b" + k + "\\b", "i").test(what || ""));
+  if (isBig) rows.push([emS >= emT ? "ok" : "no", bp.name + " rule 1", "emergency fund full first"]);
+  const g = nextGoal(sim);
+  if (g && g.perDay > 0) rows.push(["wn", "Delays " + g.name, "by about " + Math.max(1, Math.round(a / g.perDay)) + " day" + (Math.round(a / g.perDay) === 1 ? "" : "s")]);
+  let v, bad = true;
+  if (isBig && emS < emT) v = "No. Your " + bp.name.toLowerCase() + " rule says the emergency fund comes first.";
+  else if (a > hold) v = "Wait. Put it on the " + holdH + "-hour list and decide when the timer ends.";
+  else if (a > N.left) v = "No. It breaks your " + money(N.cap) + " cap. Only " + money(Math.max(0, N.left)) + " is left this cycle.";
+  else if (afterWk < 0) v = "No. It eats the rest of this week and " + money(-afterWk) + " of next week.";
+  else if (perAfter < need) v = "No. After it you have " + money(perAfter) + " a day, less than your needs cost.";
+  else if (a > N.safe) v = "Not today. It is more than today's " + money(N.safe) + ". Buy it and live on " + money(perAfter) + " a day to Sunday.";
+  else { v = "It fits. You still have " + money(perAfter) + " a day to Sunday. Your call."; bad = false; }
+  return { v, bad, rows };
+}
+
+/* ---------- small SVG charts ---------- */
+function donut(parts, size) {
+  const tot = parts.reduce((s, p) => s + p.v, 0) || 1, r = 70, cx = 90, cy = 90, sw = 26;
+  let a0 = -Math.PI / 2, out = "";
+  parts.forEach(p => {
+    const a1 = a0 + p.v / tot * Math.PI * 2, large = a1 - a0 > Math.PI ? 1 : 0;
+    const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1 - 0.0001), y1 = cy + r * Math.sin(a1 - 0.0001);
+    out += '<path d="M' + x0.toFixed(2) + " " + y0.toFixed(2) + " A" + r + " " + r + " 0 " + large + " 1 " + x1.toFixed(2) + " " + y1.toFixed(2) + '" stroke="' + p.c + '" stroke-width="' + sw + '" fill="none"><title>' + esc(p.n) + " " + money(p.v) + "</title></path>";
+    a0 = a1;
+  });
+  return '<svg viewBox="0 0 180 180" style="max-width:' + (size || 200) + 'px" role="img" aria-label="Spending by category">' + out +
+    '<text x="90" y="86" text-anchor="middle" fill="var(--mu)" font-size="11">spent</text><text x="90" y="106" text-anchor="middle" fill="var(--tx)" font-size="19" font-weight="700">' + money(tot) + "</text></svg>";
+}
+function lineChart(pts, marks, h) {
+  const W = 720, H = h || 240, pl = 56, pr = 16, pt = 16, pb = 28;
+  const max = Math.max(1, ...pts.map(p => p.v)) * 1.08, n = pts.length;
+  const X = i => pl + (W - pl - pr) * (n === 1 ? 0 : i / (n - 1)), Y = v => pt + (H - pt - pb) * (1 - v / max);
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4, y = Y(v); g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (pl - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--dim)">' + money(v) + "</text>"; }
+  pts.forEach((p, i) => { if (i > 0 && (i - 1) % Math.ceil(n / 8) === 0) g += '<text x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--dim)">' + MON[p.d.getMonth()] + " " + String(p.d.getFullYear()).slice(2) + "</text>"; });
+  const d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
+  const area = d + " L" + X(n - 1) + " " + Y(0) + " L" + X(0) + " " + Y(0) + "Z";
+  let m = "";
+  (marks || []).forEach((mk, j) => { const i = mk.i; if (i < 0 || i >= n) return; m += '<g><circle cx="' + X(i) + '" cy="' + Y(pts[i].v) + '" r="9" fill="var(--gold)"/><text x="' + X(i) + '" y="' + (Y(pts[i].v) + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#16161a">' + (j + 1) + "</text><title>" + esc(mk.t) + "</title></g>"; });
+  return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Savings forecast"><defs><linearGradient id="fg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".35"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>' + g + '<path d="' + area + '" fill="url(#fg)"/><path d="' + d + '" fill="none" stroke="var(--gold)" stroke-width="2.5"/>' + m + "</svg>";
+}
+function bars(items, h) {
+  const W = 720, H = h || 200, pl = 56, pb = 26, pt = 10, max = Math.max(1, ...items.map(x => x.parts.reduce((a, p) => a + p.v, 0))) * 1.1, bw = (W - pl - 10) / items.length;
+  let g = "";
+  for (let k = 0; k <= 3; k++) { const v = max * k / 3, y = pt + (H - pt - pb) * (1 - v / max); g += '<line x1="' + pl + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (pl - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--dim)">' + money(v) + "</text>"; }
+  items.forEach((x, i) => {
+    let y = H - pb;
+    x.parts.forEach(p => { const hh = (H - pt - pb) * p.v / max; y -= hh; g += '<rect x="' + (pl + i * bw + bw * .18) + '" y="' + y + '" width="' + bw * .64 + '" height="' + Math.max(0, hh) + '" rx="3" fill="' + p.c + '"><title>' + esc(x.n + " " + p.n + " " + money(p.v)) + "</title></rect>"; });
+    g += '<text x="' + (pl + i * bw + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--dim)">' + esc(x.n) + "</text>";
+  });
+  return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Month by month">' + g + "</svg>";
+}
+
+/* ---------- PAYDAY TAB ---------- */
+function renderPayday() {
+  const N = metrics(), sim = simulate(36), plan = sim[0].plan, ex = iso(plan.date);
+  let h = "";
+  if (N.staleH > (C.phone && C.phone.staleHours || 36)) h += '<div class="banner"><b>Nothing logged for ' + Math.round(N.staleH) + ' hours.</b> Today\'s number misses anything after ' + esc(lastLogged()) + ". Log it on your phone or add it below.</div>";
+  const over = N.wLeft < 0;
+  h += '<div class="grid"><div class="card hero c12"><div><div class="kick">Safe to spend today</div><div class="big num' + (over ? " bad" : "") + '">' + (over ? "-" + money(-N.wLeft) : money(N.safe)) + "</div>" +
+    '<div class="sub" style="margin:0">' + (over ? "You are over this week. Spend nothing more until Monday." : N.todaySpent > 0 ? money(N.todaySpent) + " already spent today. Stay under this number and the week holds." : "Nothing spent yet today. Stay under this number and the week holds.") + "</div>" +
+    '<div class="pills"><span class="pill">Week <b class="num">' + money(N.wTotal) + "</b> of " + money(N.W) + '</span><span class="pill">Cycle <b class="num">' + money(Math.max(0, N.left)) + "</b> left of " + money(N.cap) + '</span><span class="pill">No-spend days <b>' + N.free + "</b> of " + N.past + '</span><span class="pill">Payday in <b>' + Math.round((N.c.end - TODAY) / DAY) + "</b> days</span></div>" + why("weekly") + "</div>";
+  const mx = Math.max(N.W / 3, ...N.week.map(w => w.v));
+  h += '<div><div class="week">' + N.week.map(w => '<div class="' + (w.today ? "today" : "") + '"><span class="num">' + (w.v ? money(w.v) : "") + '</span><i class="' + (w.future ? "" : w.v === 0 ? "free" : w.v > N.W / 7 * 1.6 ? "over" : "sp") + '" style="height:' + (w.future ? 4 : Math.max(6, w.v / mx * 86)) + 'px"></i>' + w.n + "</div>").join("") + "</div>" +
+    '<div class="bar' + (over ? " bad" : "") + '"><i style="width:' + Math.min(100, N.wTotal / N.W * 100) + '%"></i></div><div class="flex" style="font-size:13px;color:var(--mu)"><span>' + money(Math.max(0, N.wk)) + " left this week</span><span>" + money(Math.max(0, N.wk) / N.wDays) + " a day to Sunday</span></div></div></div></div>";
+
+  // Can I buy this + wishlist
+  h += '<div class="grid"><div class="card c7"><h2>Can I buy this?</h2>' + why("buy") +
+    '<form class="inline" id="buyF"><input type="number" step="0.01" min="0" id="buyA" placeholder="Amount" style="width:120px" required><input type="text" id="buyW" placeholder="What is it?" style="flex:1"><button class="btn gold">Check</button></form><div id="buyR"></div></div>';
+  h += '<div class="card c5"><h2>' + (C.spending.holdHours || 48) + '-hour list</h2><p class="why">Want it? Write it down. Decide when the timer ends.</p><form class="inline" id="wishF"><input type="text" id="wishW" placeholder="Thing" style="flex:1" required><input type="number" step="0.01" min="0" id="wishA" placeholder="Price" style="width:96px" required><button class="btn">Add</button></form><div id="wishL" style="margin-top:8px"></div></div></div>';
+
+  // This payday
+  const done = plan.items.filter(x => S.ticks[tkey(plan.date, x.key)]).length;
+  h += '<div class="grid"><div class="card c8"><div class="flex"><div><h2>Payday ' + dshort(plan.date) + " &middot; " + money(plan.th) + ' in</h2></div><span class="pill">' + done + " of " + plan.items.length + " done</span></div>" + why("payday");
+  if (plan.short > 0) h += '<div class="banner">Bills and the spending cap need ' + money(plan.short) + " more than you take home. Cut the cap or a bill.</div>";
+  h += '<ul class="steps"><li class="in"><span class="n">&#10003;</span><span class="t">Pay in<small>take-home</small></span><span class="a num">+' + money(plan.th) + '</span><span class="left num">' + money(plan.th) + "</span></li>";
+  plan.items.forEach((x, i) => {
+    const k = tkey(plan.date, x.key), on = !!S.ticks[k];
+    h += '<li class="' + (on ? "done" : "") + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(x.label) + '<span class="tag ' + x.kind + '">' + ({ give: "give", bill: "bill", em: "safety", gold: "gold", goal: "goal", spend: "spend", buffer: "spare" }[x.kind]) + "</span><small>" + esc(x.note || "") + '</small></span><span class="a num">' + money(x.amt) + '</span><span class="left num"><input type="checkbox" data-tick="' + esc(k) + '" data-i="' + i + '"' + (on ? " checked" : "") + ' aria-label="Done"> ' + money(x.left) + " left</span></li>";
+  });
+  h += "</ul><details><summary>Later paydays (12 months)</summary><div class=\"scroll\"><table><thead><tr><th>Payday</th><th class=\"r\">Bills</th><th class=\"r\">Safety</th><th class=\"r\">Gold</th><th>Goals</th><th class=\"r\">Spend</th><th class=\"r\">Spare</th></tr></thead><tbody>";
+  sim.slice(1, 13).forEach(s => {
+    const it = s.plan.items, f = k => sum(it.filter(x => x.kind === k), x => x.amt);
+    h += "<tr><td>" + dshort(s.date) + " " + String(s.date.getFullYear()).slice(2) + '</td><td class="r num">' + money(f("bill") + f("give")) + '</td><td class="r num">' + money(f("em")) + '</td><td class="r num">' + money(f("gold")) + "</td><td>" + (it.filter(x => x.kind === "goal").map(x => esc(x.label) + " " + money(x.amt)).join(", ") || "-") + '</td><td class="r num">' + money(f("spend")) + '</td><td class="r num">' + money(f("buffer")) + "</td></tr>";
+  });
+  h += "</tbody></table></div></details></div>";
+  h += '<div class="card c4"><h2>Add a spend the phone missed</h2><p class="why">Cash, a friend paid, anything not logged. Counts against this week.</p><form class="inline" id="spF"><input type="number" step="0.01" min="0" id="spA" placeholder="Amount" style="width:110px" required><input type="text" id="spN" placeholder="What" style="flex:1"><button class="btn">Add</button></form><div style="margin-top:10px">' +
+    (S.spends.filter(s => s.date >= iso(N.c.start)).map((s, i) => '<div class="row"><span>' + esc(s.note || "Spend") + ' <span class="l">' + dshort(pd(s.date)) + '</span></span><span class="num">' + money2(s.amt) + "</span></div>").join("") || '<div class="empty">Nothing added this cycle.</div>') + "</div></div></div>";
+  $("#p-payday").innerHTML = h;
+  renderWish();
+  $("#buyF").onsubmit = e => {
+    e.preventDefault();
+    const a = parseFloat($("#buyA").value), w = $("#buyW").value.trim();
+    if (!(a > 0)) return;
+    const r = buyCheck(a, w, N, sim);
+    $("#buyR").innerHTML = '<div class="verdict ' + (r.bad ? "bad" : "good") + '">' + esc(r.v) + "</div>" + r.rows.map(x => '<div class="row"><span><span class="dot ' + x[0] + '"></span>' + esc(x[1]) + '</span><span class="l" style="text-align:right">' + esc(x[2]) + "</span></div>").join("") +
+      (r.bad ? '<div style="margin-top:12px"><button class="btn sm" id="toWish">Put it on the ' + (C.spending.holdHours || 48) + "-hour list</button></div>" : "");
+    const tw = $("#toWish"); if (tw) tw.onclick = () => { addWish(w || "Something", a); };
+  };
+  if (D.demo && !renderPayday.demoRan) { renderPayday.demoRan = true; $("#buyA").value = 85; $("#buyW").value = "Concert tickets"; $("#buyF").requestSubmit(); }
+  $("#wishF").onsubmit = e => { e.preventDefault(); addWish($("#wishW").value.trim(), parseFloat($("#wishA").value)); };
+  $("#spF").onsubmit = e => { e.preventDefault(); const a = parseFloat($("#spA").value); if (!(a > 0)) return; S.spends.push({ date: iso(TODAY), at: iso(TODAY) + " " + p2(NOW.getHours()) + ":" + p2(NOW.getMinutes()), amt: a, note: $("#spN").value.trim() }); persist(); renderAll(); toast("Added"); };
+  document.querySelectorAll("[data-tick]").forEach(el => el.onchange = () => {
+    const x = plan.items[+el.dataset.i], k = el.dataset.tick;
+    if (el.checked) {
+      S.ticks[k] = { amt: x.amt, goal: x.goal || null, at: new Date().toISOString() };
+      if (x.kind === "gold") S.gold.push({ date: iso(TODAY), grams: C.gold.gramsPerMonth, karat: C.gold.karat, paid: x.amt, note: "Payday", pd: ex });
+    } else {
+      delete S.ticks[k];
+      if (x.kind === "gold") S.gold = S.gold.filter(g => g.pd !== ex);
+    }
+    persist(); renderAll();
+  });
+}
+function addWish(what, amt) {
+  if (!what || !(amt > 0)) return;
+  S.wish.unshift({ id: Date.now(), what, amt, at: NOW.getTime(), status: "waiting" });
+  persist(); renderWish(); toast("On the list. Decide in " + (C.spending.holdHours || 48) + " hours.");
+}
+function renderWish() {
+  const el = $("#wishL"); if (!el) return;
+  const H = (C.spending.holdHours || 48) * 36e5;
+  const list = S.wish.filter(w => w.status === "waiting" || (NOW - (w.decided || 0)) < 14 * DAY);
+  el.innerHTML = list.map(w => {
+    const left = w.at + H - NOW.getTime(), ready = left <= 0;
+    return '<div class="wish"><div><b>' + esc(w.what) + '</b> <span class="num">' + money(w.amt) + '</span><div class="m">' + (w.status !== "waiting" ? (w.status === "bought" ? "Bought" : "Dropped") + " &middot; " + money(w.amt) + (w.status === "dropped" ? " kept" : "") : ready ? "Timer done. Still want it?" : "Decide in " + Math.ceil(left / 36e5) + " h") + '</div></div><div class="acts">' +
+      (w.status === "waiting" ? (ready ? '<button class="btn sm" data-w="bought" data-id="' + w.id + '">Buy</button>' : "") + '<button class="btn sm" data-w="dropped" data-id="' + w.id + '">Drop</button>' : "") + "</div></div>";
+  }).join("") || '<div class="empty">Empty. Good.</div>';
+  const kept = sum(S.wish.filter(w => w.status === "dropped"), w => w.amt);
+  if (kept) el.innerHTML += '<div class="row"><span class="l">Kept by waiting</span><b class="num" style="color:var(--ok)">' + money(kept) + "</b></div>";
+  el.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const w = S.wish.find(x => x.id === +b.dataset.id); w.status = b.dataset.w; w.decided = NOW.getTime(); persist(); renderWish(); });
+}
+
+/* ---------- PROGRESS TAB ---------- */
+let YEARS = 1;
+function renderProgress() {
+  const sim = simulate(37), th = C.income.takeHome;
+  let h = "";
+  // forecast
+  const pts = [{ d: TODAY, v: savedOf("em") + sum(C.goals, g => savedOf(g.id)) + goldPure() * goldPrice() }].concat(sim.slice(0, YEARS * 12).map(s => ({ d: s.date, v: s.total })));
+  const marks = [];
+  const named = [{ id: "em", name: C.emergency.name || "Emergency fund", t: C.emergency.target }].concat(C.goals.map(g => ({ id: g.id, name: g.name, t: g.target })));
+  named.forEach(x => { const d = doneDate(sim, x.id, x.t); if (d && d !== "done") { const i = pts.findIndex(p => p.d >= d); if (i > 0) marks.push({ i, t: x.name + " funded, " + dmon(d), name: x.name, d }); } });
+  marks.sort((a, b) => a.i - b.i);
+  const end = pts[pts.length - 1];
+  h += '<div class="grid"><div class="card c12"><div class="flex"><div><div class="kick">If you keep the payday order</div><h1 class="num">' + money(end.v) + ' <span style="font-size:17px;color:var(--mu);font-weight:500">saved by ' + dmon(end.d) + '</span></h1></div><div class="seg" id="yrs">' + [1, 2, 3].map(y => '<button data-y="' + y + '" class="' + (y === YEARS ? "on" : "") + '">' + y + " year" + (y > 1 ? "s" : "") + "</button>").join("") + "</div></div>" + why("forecast") +
+    '<div class="chart">' + lineChart(pts, marks) + "</div>" + (marks.length ? '<div class="pills">' + marks.map((m, j) => '<span class="pill"><b>' + (j + 1) + "</b> " + esc(m.name) + " &middot; " + dmon(m.d) + "</span>").join("") + "</div>" : "") + "</div></div>";
+
+  // emergency + goals
+  const emS = savedOf("em"), emT = C.emergency.target, emD = doneDate(sim, "em", emT);
+  h += '<div class="grid"><div class="card c5"><h2>' + esc(C.emergency.name || "Emergency fund") + "</h2>" + why("emergency") +
+    '<div class="big num" style="font-size:44px">' + money(emS) + '</div><div class="bar ' + (emS >= emT ? "ok" : "") + '"><i style="width:' + Math.min(100, emS / emT * 100) + '%"></i></div><div class="flex" style="color:var(--mu);font-size:13px"><span>of ' + money(emT) + "</span><span>" + (emD === "done" ? "Full" : emD ? "Full by " + dmon(emD) : "Not funded in 3 years") + "</span></div>" +
+    '<div class="row" style="margin-top:12px"><span class="l">Covers</span><b>' + (emS / Math.max(1, sum(C.bills, b => b.amount) + C.spending.monthlyCap)).toFixed(1) + " months of bills and spending</b></div></div>";
+  h += '<div class="card c7"><h2>Goals</h2><p class="why">Funded in order. The first unfinished goal gets every spare unit.</p>' + C.goals.map(g => {
+    const s = savedOf(g.id), d = doneDate(sim, g.id, g.target), late = g.by && d && d !== "done" && iso(d) > g.by;
+    return '<div class="meter"><div class="top"><b>' + esc(g.name) + '</b><span class="num">' + money(s) + " / " + money(g.target) + '</span></div><div class="bar ' + (s >= g.target ? "ok" : late ? "bad" : "") + '"><i style="width:' + Math.min(100, s / g.target * 100) + '%"></i></div><div class="bt"><span>' + (d === "done" ? "Done" : d ? "Funded by " + dmon(d) : "No money flows here yet") + "</span><span>" + (g.by ? (late ? "late for " : "target ") + dmon(pd(g.by)) : "no date") + "</span></div></div>";
+  }).join("") + "</div></div>";
+
+  // debts, instalments, big purchase
+  const cur = cycleOf(TODAY), plan0 = sim[0].plan;
+  const instNow = sum(plan0.items.filter(x => x.key.startsWith("inst:")), x => x.amt);
+  h += '<div class="grid"><div class="card c6"><h2>Debts and instalments</h2><p class="why">Instalments take ' + (instNow / th * 100).toFixed(1) + "% of take-home this month.</p>" +
+    (C.instalments || []).map(i => { const f = pd(i.first), last = addMonths(f, i.count - 1), paid = Math.max(0, Math.min(i.count, (cur.end.getFullYear() - f.getFullYear()) * 12 + cur.end.getMonth() - f.getMonth() + (cur.end.getDate() > f.getDate() ? 1 : 0)));
+      return '<div class="meter"><div class="top"><b>' + esc(i.name) + '</b><span class="num">' + money(i.amount) + ' / month</span></div><div class="bar"><i style="width:' + paid / i.count * 100 + '%"></i></div><div class="bt"><span>' + paid + " of " + i.count + " paid</span><span>last one " + dmon(last) + "</span></div></div>"; }).join("") +
+    (C.debts || []).map(d => '<div class="row"><span>' + esc(d.name) + ' <span class="l">' + esc(d.when || "") + '</span></span><b class="num">' + money(d.amount) + "</b></div>").join("") + "</div>";
+  h += bigPurchaseCard(sim) + "</div>";
+  h += '<div class="grid">' + goldCard() + rulebook() + "</div>";
+  $("#p-progress").innerHTML = h;
+  document.querySelectorAll("#yrs button").forEach(b => b.onclick = () => { YEARS = +b.dataset.y; renderProgress(); });
+  wireGold();
+}
+function bigPurchaseCard(sim) {
+  const bp = C.bigPurchase;
+  if (!bp || !bp.enabled) return "";
+  const th = C.income.takeHome, down = bp.price * bp.downPct / 100, loan = bp.price - down, r = bp.ratePct / 1200;
+  const pay = r ? loan * r / (1 - Math.pow(1 + r, -bp.months)) : loan / bp.months, monthly = pay + (bp.runningCostsMonthly || 0), pct = monthly / th * 100;
+  const emS = savedOf("em"), emT = C.emergency.target, gs = bp.goalId ? savedOf(bp.goalId) : 0;
+  const emD = doneDate(sim, "em", emT), gd = sim.find(s => (s.goals[bp.goalId] || 0) >= down);
+  const ready = [emD === "done" ? TODAY : emD, gs >= down ? TODAY : gd && gd.date].every(Boolean) ? new Date(Math.max(emD === "done" ? TODAY : emD, gs >= down ? TODAY : gd.date)) : null;
+  const rows = [
+    [emS >= emT ? "ok" : "no", "1. Emergency fund first", emS >= emT ? "full" : money(emT - emS) + " to go" + (emD && emD !== "done" ? ", " + dmon(emD) : "")],
+    [gs >= down ? "ok" : "no", "2. Down payment in cash (" + bp.downPct + "%)", money(gs) + " of " + money(down)],
+    [pct <= bp.warnPct ? "ok" : pct <= bp.limitPct ? "wn" : "no", "3. Monthly cost under " + bp.limitPct + "% of take-home", money(monthly) + " = " + pct.toFixed(1) + "%" + (pct > bp.warnPct && pct <= bp.limitPct ? " (warning above " + bp.warnPct + "%)" : "")],
+    [bp.runningCostsMonthly ? "ok" : "wn", "4. Running costs counted", bp.runningCostsMonthly ? money(bp.runningCostsMonthly) + " a month included" : "add insurance, fuel, parking, servicing"],
+  ];
+  return '<div class="card c6"><h2>' + esc(bp.name) + " readiness</h2>" + why("big") + '<div class="flex"><div><div class="kick">Ready</div><div class="big num" style="font-size:36px">' + (ready ? (ready <= TODAY ? "Now" : dmon(ready)) : "Not in 3 years") + '</div></div><div style="text-align:right;color:var(--mu);font-size:13px">' + money(bp.price) + " price<br>" + money(pay) + " / month over " + bp.months + "<br>at " + bp.ratePct + "%</div></div>" +
+    rows.map(x => '<div class="row"><span><span class="dot ' + x[0] + '"></span>' + esc(x[1]) + '</span><span class="l" style="text-align:right">' + esc(x[2]) + "</span></div>").join("") + "</div>";
+}
+function goldCard() {
+  const g = C.gold;
+  if (!g || !g.enabled) return "";
+  const pure = goldPure(), price = goldPrice(), log = goldLog().slice().sort((a, b) => b.date < a.date ? -1 : 1);
+  const paid = sum(log, e => e.paid || 0), mk = iso(TODAY).slice(0, 7), thisM = sum(log.filter(e => e.date.startsWith(mk)), e => e.grams);
+  return '<div class="card c6"><h2>Gold</h2>' + why("gold") + '<div class="flex"><div><div class="kick">You hold</div><div class="big num" style="font-size:36px">' + pure.toFixed(2) + ' g</div><div class="l" style="color:var(--mu);font-size:13px">pure, worth about ' + money(pure * price) + " (paid " + money(paid) + ')</div></div><div style="text-align:right;font-size:13px;color:var(--mu)">This month<br><b class="num" style="color:var(--tx);font-size:20px">' + thisM.toFixed(1) + " / " + g.gramsPerMonth + ' g</b><br>' + money(price) + " / g 24k" + (LIVE_GOLD ? " (live)" : "") + "</div></div>" +
+    '<div class="bar ' + (thisM >= g.gramsPerMonth ? "ok" : "") + '"><i style="width:' + Math.min(100, thisM / g.gramsPerMonth * 100) + '%"></i></div>' +
+    '<form class="inline" id="goldF" style="margin:12px 0"><input type="number" step="0.01" min="0" id="gG" placeholder="Grams" style="width:90px" required><input type="number" id="gK" value="' + g.karat + '" style="width:70px" title="Karat"><input type="number" step="0.01" min="0" id="gP" placeholder="Paid" style="width:100px"><button class="btn">Log</button></form>' +
+    log.slice(0, 5).map(e => '<div class="row"><span>' + dshort(pd(e.date)) + " " + e.date.slice(0, 4) + ' <span class="l">' + e.grams + " g " + (e.karat || 24) + "k" + (e.note ? " &middot; " + esc(e.note) : "") + '</span></span><span class="num">' + (e.paid ? money(e.paid) : "") + "</span></div>").join("") + "</div>";
+}
+function wireGold() {
+  const f = $("#goldF"); if (!f) return;
+  f.onsubmit = e => { e.preventDefault(); const gr = parseFloat($("#gG").value); if (!(gr > 0)) return; S.gold.push({ date: iso(TODAY), grams: gr, karat: +$("#gK").value || 24, paid: parseFloat($("#gP").value) || 0 }); persist(); renderAll(); toast("Gold logged"); };
+}
+function rulebook() {
+  const used = { babylon: "Payday order, pay yourself first, gold", iwt: "Weekly release, guilt-free spending, leaks", rdpd: "Big-purchase readiness", psych: "Emergency fund, the forecast", mind: "Can I buy this, the 48-hour list, when you overspend" };
+  return '<div class="card c6"><h2>The rulebook</h2><p class="why">Every rule in this app is distilled from five classic money books, in plain words. No book text is reproduced.</p>' +
+    Object.keys(BOOKS).map((k, i) => '<div class="book"><div class="ic">' + (i + 1) + "</div><div><b>" + esc(BOOKS[k].t) + "</b> <small>" + esc(BOOKS[k].a) + "</small><div style=\"color:var(--mu);font-size:13.5px\">" + esc(used[k]) + "</div></div></div>").join("") + "</div>";
+}
+
+/* ---------- MONEY TAB ---------- */
+let MSEL = null, TXQ = "", TXM = "";
+function renderMoney() {
+  const N = metrics(), sim = simulate(13), all = N.rows;
+  let h = "";
+  // Monday review
+  const lm = addD(N.mon, -7), l0 = iso(lm), l1 = iso(N.mon), lw = all.filter(r => r.date >= l0 && r.date < l1), lt = sum(lw);
+  const lc = {}; lw.forEach(r => { lc[r.cat] = (lc[r.cat] || 0) + r.amount; });
+  const top = Object.keys(lc).sort((a, b) => lc[b] - lc[a])[0];
+  let lfree = 0; for (let i = 0; i < 7; i++) if (!(N.by[iso(addD(lm, i))] > 0)) lfree++;
+  const first = all.length ? pd(all.reduce((m, r) => r.date < m ? r.date : m, "9999")) : N.mon;
+  let streak = 0, under = 0, weeks = 0;
+  for (let w = addD(N.mon, -7), i = 0; w >= weekMon(addD(first, 6)) && i < 52; w = addD(w, -7), i++) {
+    let s = 0; for (let k = 0; k < 7; k++) s += N.by[iso(addD(w, k))] || 0;
+    weeks++; if (s <= N.W) { under++; if (streak === i) streak++; }
+  }
+  const ck = iso(N.mon);
+  h += '<div class="grid"><div class="card c7"><div class="kick">Monday review &middot; week of ' + dshort(lm) + "</div><h1 class=\"num\">" + money(lt) + ' <span style="font-size:17px;color:' + (lt > N.W ? "var(--bad)" : "var(--ok)") + ';font-weight:600">' + (lt > N.W ? money(lt - N.W) + " over" : money(N.W - lt) + " under") + " your " + money(N.W) + "</span></h1>" +
+    '<div class="pills"><span class="pill">Top <b>' + esc(top || "-") + "</b> " + (top ? money(lc[top]) : "") + '</span><span class="pill">No-spend days <b>' + lfree + '</b> of 7</span><span class="pill">Streak <b>' + streak + "</b> week" + (streak === 1 ? "" : "s") + ' under</span><span class="pill"><b>' + under + "</b> of last " + weeks + " weeks under</span></div>" +
+    '<form class="inline" id="comF" style="margin-top:16px"><input type="text" id="comT" style="flex:1" placeholder="One commitment for this week" value="' + esc(S.commit[ck] || "") + '"><button class="btn">Save</button></form></div>';
+  // leaks
+  const g = nextGoal(sim), lk = {}, mer = {};
+  N.cyc.forEach(r => { if (grp(r.cat) !== "want") return; lk[r.cat] = (lk[r.cat] || 0) + r.amount; const k = r.name.toLowerCase(); mer[k] = mer[k] || { n: 0, s: 0, name: r.name }; mer[k].n++; mer[k].s += r.amount; });
+  const leaks = Object.keys(lk).sort((a, b) => lk[b] - lk[a]);
+  const reps = Object.values(mer).filter(m => m.n >= 3).sort((a, b) => b.s - a.s).slice(0, 3);
+  h += '<div class="card c5"><h2>Your leaks this cycle</h2>' + why("leaks") + (leaks.slice(0, 5).map(c => '<div class="row"><span><span class="dot" style="background:' + color(c) + '"></span>' + esc(c) + '</span><span class="num">' + money(lk[c]) + (g && g.perDay > 0 ? ' <span class="l">= ' + daysTxt(lk[c] / g.perDay) + " of " + esc(g.name) + "</span>" : "") + "</span></div>").join("") || '<div class="empty">No wants yet this cycle.</div>') +
+    (reps.length ? '<div style="margin-top:8px;font-size:13px;color:var(--mu)">Repeat stops: ' + reps.map(m => "<b>" + esc(m.name) + "</b> " + m.n + "x " + money(m.s)).join(", ") + "</div>" : "") + "</div></div>";
+
+  // when you overspend
+  const dow = [0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0];
+  const s0 = pd(D.tx[0].date), s1 = TODAY;
+  for (let d = new Date(s0); d <= s1; d = addD(d, 1)) { const i = (d.getDay() + 6) % 7; cnt[i]++; dow[i] += N.by[iso(d)] || 0; }
+  const avg = dow.map((v, i) => v / Math.max(1, cnt[i])), mx = Math.max(...avg);
+  let pw = 0, tw = 0;
+  all.filter(r => grp(r.cat) === "want").forEach(r => { const c = cycleOf(pd(r.date)); tw += r.amount; if ((pd(r.date) - c.start) / DAY < 7) pw += r.amount; });
+  const late = D.phone.filter(p => +p.at.slice(11, 13) >= 22 && isSpendCat(p.cat));
+  h += '<div class="grid"><div class="card c7"><h2>When you overspend</h2><p class="why">Average spend by weekday since ' + dshort(s0) + ". Darker = heavier.</p><div class=\"heat\">" + avg.map((v, i) => '<div style="background:rgba(242,184,58,' + (0.08 + 0.7 * v / (mx || 1)).toFixed(2) + ')"><b>' + DOW[i] + '</b><span class="num">' + money(v) + "</span></div>").join("") + "</div>" +
+    '<div class="row"><span class="l">Payday week share of wants</span><b>' + (tw ? Math.round(pw / tw * 100) : 0) + "%</b></div>" +
+    '<div class="row"><span class="l">Phone buys after 22:00</span><b>' + late.length + (late.length ? " &middot; " + money(sum(late)) : "") + "</b></div></div>";
+  // phone log
+  h += '<div class="card c5"><h2>Logged on your phone</h2><p class="why">Since the last statement (' + dshort(pd(D.dataThrough)) + "). Drops out once a statement covers it.</p>" +
+    (D.phone.slice().reverse().slice(0, 5).map(p => '<div class="row"><span>' + esc(p.merchant || p.note || "Cash") + ' <span class="l">' + esc(p.at.slice(5)) + " &middot; " + esc(p.source) + '</span></span><span class="num">' + money2(p.amount) + "</span></div>").join("") || '<div class="empty">No phone entries. See the README to set up the widget.</div>') +
+    (D.phone.length ? '<div class="row"><span class="l">' + D.phone.length + " entries</span><b class=\"num\">" + money2(sum(D.phone)) + "</b></div>" : "") + "</div></div>";
+
+  // month view
+  const months = [...new Set(D.tx.map(t => t.date.slice(0, 7)))];
+  if (!MSEL || months.indexOf(MSEL) < 0) MSEL = months[months.length - 1];
+  const mtx = D.tx.filter(t => t.date.startsWith(MSEL) && t.amount < 0 && grp(catOf(t)) !== "transfer");
+  const bc = {}; mtx.forEach(t => { const c = catOf(t); bc[c] = (bc[c] || 0) - t.amount; });
+  const parts = Object.keys(bc).sort((a, b) => bc[b] - bc[a]).map(c => ({ n: c, v: bc[c], c: color(c) }));
+  const inc = sum(D.tx.filter(t => t.date.startsWith(MSEL) && t.amount > 0 && grp(catOf(t)) === "income"));
+  h += '<div class="grid"><div class="card c12"><div class="flex"><h2>Where it went</h2><div class="seg" id="mseg">' + months.slice(-7).map(m => '<button data-m="' + m + '" class="' + (m === MSEL ? "on" : "") + '">' + MON[+m.slice(5) - 1] + "</button>").join("") + "</div></div>" +
+    '<div style="display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;margin-top:12px" class="mgrid"><div>' + donut(parts) + '</div><div><div class="pills" style="margin:0 0 12px"><span class="pill">In <b class="num">' + money(inc) + '</b></span><span class="pill">Out <b class="num">' + money(sum(parts, p => p.v)) + '</b></span><span class="pill">Kept <b class="num">' + money(inc - sum(parts, p => p.v)) + "</b></span></div><div class=\"legend\">" + parts.slice(0, 14).map(p => '<div><span><span class="dot" style="background:' + p.c + '"></span>' + esc(p.n) + '</span><span class="num">' + money(p.v) + "</span></div>").join("") + "</div></div></div></div></div>";
+
+  // month by month
+  const mm = months.slice(-7).map(m => {
+    const t = D.tx.filter(x => x.date.startsWith(m) && x.amount < 0);
+    const by = k => -sum(t.filter(x => grp(catOf(x)) === k));
+    return { n: MON[+m.slice(5) - 1], parts: [{ n: "Bills", v: by("bill"), c: "#ff8a7a" }, { n: "Needs", v: by("need"), c: "#7bd389" }, { n: "Wants", v: by("want"), c: "#f2b83a" }] };
+  });
+  h += '<div class="grid"><div class="card c7"><div class="flex"><h2>Month by month</h2><div style="font-size:12.5px;color:var(--mu)"><span class="dot" style="background:#ff8a7a"></span>Bills <span class="dot" style="background:#7bd389;margin-left:8px"></span>Needs <span class="dot" style="background:#f2b83a;margin-left:8px"></span>Wants</div></div><div class="chart" style="margin-top:10px">' + bars(mm, 300) + "</div></div>";
+  // budgets
+  const bm = iso(N.c.start), bud = C.budgets || {};
+  const sp = {}; N.cyc.forEach(r => { sp[r.cat] = (sp[r.cat] || 0) + r.amount; });
+  h += '<div class="card c5"><h2>Budgets this cycle</h2><p class="why">From ' + dshort(N.c.start) + ". Your cap: " + money(N.cap) + ".</p>" + Object.keys(bud).filter(c => bud[c] > 0 || sp[c]).sort((a, b) => (sp[b] || 0) / (bud[b] || 1) - (sp[a] || 0) / (bud[a] || 1)).slice(0, 9).map(c => {
+    const s = sp[c] || 0, b = bud[c] || 0, p = b ? s / b : 1;
+    return '<div class="meter" style="margin:8px 0"><div class="top"><span>' + esc(c) + '</span><span class="num">' + money(s) + ' <span style="color:var(--dim)">/ ' + money(b) + '</span></span></div><div class="bar ' + (p > 1 ? "bad" : p < .8 ? "ok" : "") + '" style="height:6px;margin:4px 0"><i style="width:' + Math.min(100, p * 100) + '%"></i></div></div>';
+  }).join("") + "</div></div>";
+
+  // transactions
+  h += '<div class="grid"><div class="card c12 tx"><div class="flex"><h2>Transactions</h2><div class="inline" style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="txq" placeholder="Search" value="' + esc(TXQ) + '"><select id="txm"><option value="">All months</option>' + months.slice().reverse().map(m => '<option value="' + m + '"' + (m === TXM ? " selected" : "") + ">" + MON[+m.slice(5) - 1] + " " + m.slice(0, 4) + "</option>").join("") + '</select><button class="btn sm" id="expOv">Export fixes</button></div></div><div class="scroll" id="txT" style="max-height:520px;overflow:auto;margin-top:10px"></div></div></div>';
+  $("#p-money").innerHTML = h;
+  renderTx();
+  $("#comF").onsubmit = e => { e.preventDefault(); S.commit[ck] = $("#comT").value.trim(); persist(); toast("Commitment saved"); };
+  document.querySelectorAll("#mseg button").forEach(b => b.onclick = () => { MSEL = b.dataset.m; renderMoney(); });
+  $("#txq").oninput = e => { TXQ = e.target.value; renderTx(); };
+  $("#txm").onchange = e => { TXM = e.target.value; renderTx(); };
+  $("#expOv").onclick = () => {
+    const blob = new Blob([JSON.stringify({ categories: S.cats }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "overrides.json"; a.click();
+    toast("Saved overrides.json. Put it next to ziggurat.py and rebuild.");
+  };
+}
+function renderTx() {
+  const q = TXQ.toLowerCase(), cats = Object.keys(C.categories);
+  const rows = D.tx.filter(t => (!TXM || t.date.startsWith(TXM)) && (!q || (t.name + " " + t.raw + " " + catOf(t)).toLowerCase().indexOf(q) >= 0)).slice().reverse().slice(0, 400);
+  $("#txT").innerHTML = '<table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="r">Amount</th></tr></thead><tbody>' + rows.map(t => {
+    const c = catOf(t);
+    return "<tr><td>" + dshort(pd(t.date)) + '</td><td title="' + esc(t.raw) + '">' + esc(t.name) + '</td><td><span class="dot" style="background:' + color(c) + '"></span><select data-k="' + esc(t.key) + '">' + cats.map(x => "<option" + (x === c ? " selected" : "") + ">" + esc(x) + "</option>").join("") + "</select>" + (S.cats[t.key] ? ' <span class="tag">fixed</span>' : "") + '</td><td class="r num" style="color:' + (t.amount > 0 ? "var(--ok)" : "var(--tx)") + '">' + money2(t.amount) + "</td></tr>";
+  }).join("") + "</tbody></table>";
+  document.querySelectorAll("#txT select").forEach(s => s.onchange = () => { const t = D.tx.find(x => x.key === s.dataset.k); if (s.value === t.cat) delete S.cats[t.key]; else S.cats[t.key] = s.value; persist(); renderAll(); });
+}
+
+/* ---------- Edit plan drawer ---------- */
+function renderEdit() {
+  const f = (id, label, v, step) => '<div class="field"><label for="' + id + '">' + esc(label) + '</label><input type="number" step="' + (step || 1) + '" id="' + id + '" value="' + v + '"></div>';
+  let h = '<div class="flex"><h2>Edit plan</h2><button class="btn sm" data-close>Close</button></div><p class="why">Saved in this browser only. Export to keep them in your config file.</p>';
+  h += f("e-th", "Take-home per month", C.income.takeHome) + f("e-gr", "Gross per month", C.income.gross) + f("e-cap", "Monthly spending cap", C.spending.monthlyCap) + f("e-wk", "Weekly release", C.spending.weeklyRelease) + f("e-gv", "Giving % of gross", C.giving.pctOfGross, 0.5);
+  h += "<h2 style=\"margin-top:18px\">" + esc(C.emergency.name || "Emergency fund") + "</h2>" + f("e-ems", "Saved", C.emergency.saved) + f("e-emt", "Target", C.emergency.target) + f("e-emm", "Per payday", C.emergency.monthly);
+  C.goals.forEach(g => { h += '<h2 style="margin-top:18px">' + esc(g.name) + "</h2>" + f("e-gs-" + g.id, "Saved", g.saved) + f("e-gt-" + g.id, "Target", g.target); });
+  if (C.gold && C.gold.enabled) h += '<h2 style="margin-top:18px">Gold</h2>' + f("e-gp", "Price per gram (24k)", C.gold.pricePerGram24k, 0.01);
+  h += '<div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap"><button class="btn gold" id="e-save">Save</button><button class="btn" id="e-exp">Export config</button><button class="btn" id="e-reset">Reset this browser</button></div>';
+  $("#edit").innerHTML = h;
+  $("#e-save").onclick = () => {
+    const v = id => parseFloat($(id).value);
+    const p = { takeHome: v("#e-th"), gross: v("#e-gr"), cap: v("#e-cap"), weekly: v("#e-wk"), givingPct: v("#e-gv"), emSaved: v("#e-ems"), emTarget: v("#e-emt"), emMonthly: v("#e-emm"), goals: {} };
+    C.goals.forEach(g => { p.goals[g.id] = { saved: v("#e-gs-" + g.id), target: v("#e-gt-" + g.id) }; });
+    if ($("#e-gp")) p.goldPrice = v("#e-gp");
+    S.plan = p; persist(); applyPlan(); renderAll(); closeDrawer(); toast("Plan saved");
+  };
+  $("#e-exp").onclick = () => {
+    const out = JSON.parse(JSON.stringify(C)); delete out.phone;
+    if (out.gold) out.gold.log = goldLog().map(e => ({ date: e.date, grams: e.grams, karat: e.karat, paid: e.paid, note: e.note }));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.download = "my.config.json"; a.click();
+  };
+  $("#e-reset").onclick = () => { if (!confirm("Clear every tick, wishlist item, fix and edit stored in this browser?")) return; Object.keys(S).forEach(k => { S[k] = Array.isArray(S[k]) ? [] : {}; }); persist(); applyPlan(); renderAll(); closeDrawer(); };
+  document.querySelectorAll("#drawer [data-close]").forEach(b => b.onclick = closeDrawer);
+}
+function closeDrawer() { $("#drawer").classList.remove("on"); }
+
+/* ---------- shell ---------- */
+function renderAll() {
+  const safe = (fn) => { try { fn(); } catch (e) { console.error(fn.name, e); } };
+  safe(renderPayday); safe(renderProgress); safe(renderMoney);
+}
+function seedDemo() {
+  if (!D.demo || lsGet("seeded", false)) return;
+  const pl = paydayPlan(cycleOf(TODAY).start, { em: C.emergency.saved, goals: Object.fromEntries(C.goals.map(g => [g.id, g.saved])) });
+  pl.items.slice(0, 7).forEach(x => { S.ticks[tkey(pl.date, x.key)] = { amt: x.amt, goal: x.goal || null, at: "" }; });
+  S.wish = [{ id: 1, what: "Noise-cancelling headphones", amt: 279, at: NOW.getTime() - 50 * 36e5, status: "waiting" },
+    { id: 2, what: "New sneakers", amt: 140, at: NOW.getTime() - 9 * 36e5, status: "waiting" },
+    { id: 3, what: "Smart watch", amt: 349, at: NOW.getTime() - 4 * DAY, status: "dropped", decided: NOW.getTime() - 2 * DAY }];
+  S.commit[iso(weekMon(TODAY))] = "Two no-spend days and coffee from home";
+  persist(); lsSet("seeded", true);
+}
+function init() {
+  try { const th = qs.get("theme") || localStorage.getItem("zig:theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+  $("#themeBtn").onclick = () => { const n = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = n; try { localStorage.setItem("zig:theme", n); } catch (e) {} };
+  $("#tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.t)); scrollTo(0, 0); try { history.replaceState(null, "", "#" + b.dataset.t); } catch (e) {} };
+  const start = location.hash.slice(1); if (start) { const b = document.querySelector('#tabs [data-t="' + start + '"]'); if (b) b.click(); }
+  $("#editBtn").onclick = () => { renderEdit(); $("#drawer").classList.add("on"); };
+  if (D.demo) { const r = $("#ribbon"); r.hidden = false; r.innerHTML = "<b>Demo data.</b> Every number here is made up" + (CLOCK ? ", and the clock is set to " + dshort(TODAY) + " " + TODAY.getFullYear() : "") + ". Run <code>python3 ziggurat.py --data your-folder</code> to build yours."; }
+  $("#foot").innerHTML = esc(C.app.name || "Ziggurat") + " " + esc(D.version) + " &middot; built " + esc(D.builtAt) + " &middot; statements to " + esc(D.dataThrough) + " &middot; runs offline, nothing leaves this file &middot; not financial advice";
+  seedDemo();
+  renderAll();
+  if (C.gold && C.gold.enabled && C.gold.livePrice) {
+    fetch("https://api.gold-api.com/price/XAU").then(r => r.json()).then(j => { if (j && j.price) { LIVE_GOLD = j.price / 31.1035 * (C.gold.usdToCurrency || 1); renderProgress(); } }).catch(() => {});
+  }
+}
+init();
+</script>
+</body>
+</html>

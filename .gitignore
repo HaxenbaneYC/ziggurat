@@ -1,0 +1,22 @@
+# ---- Your money stays on your machine ----
+# Real statements, phone logs and personal config are never committed.
+data/*
+!data/README.md
+my.config.json
+*.config.json
+!config.example.json
+overrides.json
+.privacy-words
+*.csv
+!sample/*.csv
+
+# Build output (rebuild with: python3 ziggurat.py)
+ziggurat.html
+dist/
+
+# Noise
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
